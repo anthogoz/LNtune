@@ -51,7 +51,7 @@ Download the file for your system from the [Releases page](../../releases).
 - **macOS**: open the package. It is not signed by Apple yet, so macOS will block it the first time: go to *System Settings > Privacy & Security* and choose *Open Anyway*.
 - **Linux**: extract the archive and run `./install.sh`. It installs for your user only.
 
-Then rescan plugins in your DAW and put LNtune first on your vocal track.
+Then rescan plugins in your DAW and put LNtune first on your vocal track, or right after [LNcleaner](https://github.com/anthogoz/LNcleaner) if you use both.
 
 ## Use
 
