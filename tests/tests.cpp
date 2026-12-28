@@ -463,14 +463,14 @@ void voices()
         check (100.0 * jumps / voicedCount < 1.5, "bascules d'octave du detecteur (% des trames voisees)", 100.0 * jumps / voicedCount, "< 1,5");
 
         const auto y = render (x, fs, presets::robot());
-        std::vector<double> off; size_t diff = 0, dry = 0;
+        std::vector<double> off; size_t diff = 0;
         const int g = 8;     // 20 ms de part et d'autre
         for (int i = 2 * g; i + 2 * g < (int) fr.size(); i += 2)
         {
             bool allV = true, allU = true; double lo = 1e9, hi = 0;
             for (int k = -2 * g; k <= 2 * g; ++k) { const auto& q = fr[(size_t) (i + k)]; allU &= ! q.voiced; if (std::abs (k) <= g) { allV &= q.voiced; lo = std::min (lo, (double) q.hz); hi = std::max (hi, (double) q.hz); } }
             const auto c = (size_t) std::max (0.0, fr[(size_t) i].time);
-            if (allU) { for (size_t k = c; k < c + (size_t) (0.004 * fs) && k < y.size(); ++k) { ++dry; diff += y[k] != x[k]; } }
+            if (allU) { for (size_t k = c; k < c + (size_t) (0.004 * fs) && k < y.size(); ++k) diff += y[k] != x[k]; }
             if (allV && cents (hi, lo) < 40)      // note assez stable pour etre jugee
             { const double q = measureHz (y, c, fs, fr[(size_t) i].hz, 1.5); if (q > 0) { const double m = 69 + 12 * std::log2 (q / 440); off.push_back (100 * std::abs (m - std::round (m))); } }
         }

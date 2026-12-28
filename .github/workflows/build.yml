@@ -57,6 +57,7 @@ jobs:
           esac
 
       - name: Build
+        id: build
         run: cmake --build build --config Release --parallel 4
 
       - name: Test
@@ -67,7 +68,9 @@ jobs:
         continue-on-error: true
         run: ctest --test-dir build -C Release -R '^cpu$' --verbose
 
+      # Each check runs even if another one fails: one run then shows every problem.
       - name: Download validators
+        if: ${{ steps.build.outcome == 'success' && !cancelled() }}
         run: |
           case "$RUNNER_OS" in
             Windows)
@@ -90,9 +93,12 @@ jobs:
           if command -v sha256sum > /dev/null; then sha256sum -c sums; else shasum -a 256 -c sums; fi
           7z x -y pluginval.zip > /dev/null
           7z x -y clap.zip > /dev/null
+          # The macOS and Linux zips only hold another archive.
+          for inner in clap-validator-*.tar.gz; do if [ -f "$inner" ]; then tar -xzf "$inner"; fi; done
           chmod -R +x .
 
       - name: Validate VST3
+        if: ${{ steps.build.outcome == 'success' && !cancelled() }}
         run: |
           case "$RUNNER_OS" in
             Windows) tool=validators/pluginval.exe ;;
@@ -102,20 +108,26 @@ jobs:
           $SCREEN "$tool" --strictness-level 10 --validate-in-process --timeout-ms 300000 --validate "$PWD/$ARTEFACTS/VST3/LNtune.vst3"
 
       - name: Validate CLAP
+        if: ${{ steps.build.outcome == 'success' && !cancelled() }}
         run: |
-          tool=$(find validators -type f -name 'clap-validator*' ! -name '*.zip' | head -1)
+          tool=$(find validators -type f \( -name clap-validator -o -name clap-validator.exe \) | head -1)
           $SCREEN "$tool" validate "$ARTEFACTS/CLAP/LNtune.clap"
 
       - name: Validate AU
-        if: matrix.name == 'macOS'
+        if: ${{ matrix.name == 'macOS' && steps.build.outcome == 'success' && !cancelled() }}
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           cp -R "$ARTEFACTS/AU/LNtune.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
+          # macOS needs a moment to notice a new component.
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            if auval -a 2> /dev/null | grep 'Lnt1 Lntu' > /dev/null; then break; fi
+            sleep 2
+          done
           auval -v aufx Lnt1 Lntu
 
       - name: Validate LV2
-        if: matrix.name == 'Linux'
+        if: ${{ matrix.name == 'Linux' && steps.build.outcome == 'success' && !cancelled() }}
         run: LV2_PATH="$PWD/$ARTEFACTS/LV2" lv2info urn:lnkhey:lntune
 
       - name: Package

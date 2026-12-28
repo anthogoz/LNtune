@@ -49,7 +49,7 @@ public:
         host->inputOn = saved.getBoolValue ("inputOn", false);
         host->inputChannel = saved.getIntValue ("inputChannel", 0);
 
-        auto* editor = static_cast<LNtuneEditor*> (processor->createEditorIfNeeded());
+        auto* editor = static_cast<LNtuneEditor*> (processor->createEditorAndMakeActive());
         editor->setStandalone ({ [this] { return host->inputOn.load(); },
                                  [this] (bool on) { host->inputOn = on; },
                                  [this] { return host->devices.getCurrentAudioDevice() != nullptr; },
