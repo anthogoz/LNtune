@@ -18,6 +18,18 @@ LNtune works, but it has not been tested on enough machines yet to be called 1.0
 | macOS 11 and later | VST3, AU, CLAP, app | Automatic validation on Apple Silicon only. Not tried on Intel or in a DAW yet |
 | Linux x86_64, Ubuntu 22.04 or later | VST3, LV2, CLAP, app | Automatic validation only. Not tried in a DAW yet |
 
+## How it works
+
+LNtune does three things, many times per second:
+
+1. **Find the note you sing.** It uses the **McLeod Pitch Method**: the sound is compared with shifted copies of itself until they line up, which gives the length of one cycle of the voice, and so its pitch. Several answers are often possible, so LNtune follows the most believable path over time instead of trusting each instant. This avoids most wrong octaves.
+2. **Choose the right note.** It takes the closest note allowed by your key and scale. **Speed** decides how fast the voice glides there, and **Amount** how far it goes.
+3. **Move the voice.** It uses the **PSOLA** method (*pitch-synchronous overlap-add*): the voice is cut into short overlapping pieces, one per cycle, which are played back closer together to go up or further apart to go down. The pieces themselves are not stretched, so the voice keeps its own tone instead of sounding sped up or slowed down.
+
+Breaths, "s" sounds and other parts without a note are not corrected. With the default settings they pass through unchanged.
+
+Both methods are well known and published. LNtune has its own implementation, and there is no AI model in it.
+
 ## Mostly vibe coded
 
 LNtune is mostly vibe coded: an AI wrote most of the code, while a human decided what it should do and tried it in a DAW. Automatic tests check the sound processing, the plugin and its interface, but they do not replace experienced eyes and ears. If you know audio code, your review is very welcome.
