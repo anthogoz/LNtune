@@ -15,8 +15,8 @@ LNtune works, but it has not been tested on enough machines yet to be called 1.0
 | Windows 10 and 11 | VST3 | By hand in Fender Studio Pro on Windows 11, plus automatic validation |
 | | CLAP | Automatic validation only |
 | | Standalone app | Automatic tests only |
-| macOS 11 and later | VST3, AU, CLAP, app | Not tested yet |
-| Linux | VST3, LV2, CLAP, app | Not tested yet |
+| macOS 11 and later | VST3, AU, CLAP, app | Automatic validation on Apple Silicon only. Not tried on Intel or in a DAW yet |
+| Linux x86_64, Ubuntu 22.04 or later | VST3, LV2, CLAP, app | Automatic validation only. Not tried in a DAW yet |
 
 ## Mostly vibe coded
 
@@ -67,7 +67,7 @@ In the standalone app, choose your microphone in **Audio settings**, put headpho
 
 ## Build
 
-You need CMake 3.22 or later and a C++20 compiler: Visual Studio 2019, Xcode 13 or GCC 11, or later. JUCE and the CLAP libraries are downloaded on the first run.
+You need CMake 3.22 or later and a C++20 compiler: Visual Studio 2019, Xcode 16 or GCC 11, or later. JUCE and the CLAP libraries are downloaded on the first run.
 
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
