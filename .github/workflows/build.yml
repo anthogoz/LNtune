@@ -36,6 +36,8 @@ jobs:
         shell: bash
     env:
       ARTEFACTS: build/LNtune_artefacts/Release
+      # Lets Visual Studio compile several files at once. Ignored elsewhere.
+      CL: -MP
       # Linux runners have no screen.
       SCREEN: ${{ matrix.name == 'Linux' && 'xvfb-run -a' || '' }}
     steps:
@@ -139,6 +141,41 @@ jobs:
                        "/DArtefacts=$(cygpath -w "$PWD/$ARTEFACTS")" "/O$(cygpath -w "$PWD/dist")" 'packaging\windows\LNtune.iss' ;;
             macOS) packaging/macos/package.sh "$ARTEFACTS" "$version" dist ;;
             Linux) packaging/linux/package.sh "$ARTEFACTS" "$version" dist ;;
+          esac
+
+      - name: Try the installer
+        run: |
+          installed() {
+            for f in "$@"; do if [ ! -e "$f" ]; then echo "Missing: $f"; return 1; fi; done
+            echo "Installed: $# items"
+          }
+          removed() {
+            for f in "$@"; do if [ -e "$f" ]; then echo "Still there: $f"; return 1; fi; done
+            echo "Removed: $# items"
+          }
+          case "$RUNNER_OS" in
+            Windows)
+              set -- "/c/Program Files/Common Files/VST3/LNtune.vst3/Contents/x86_64-win/LNtune.vst3" \
+                "/c/Program Files/Common Files/CLAP/LNtune.clap" "/c/Program Files/LNtune/LNtune.exe"
+              export MSYS2_ARG_CONV_EXCL='*'
+              dist/LNtune-*-Windows.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+              installed "$@"
+              "/c/Program Files/LNtune/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+              sleep 5
+              removed "$@" ;;
+            macOS)
+              set -- /Library/Audio/Plug-Ins/VST3/LNtune.vst3 /Library/Audio/Plug-Ins/Components/LNtune.component \
+                /Library/Audio/Plug-Ins/CLAP/LNtune.clap /Applications/LNtune.app
+              sudo installer -pkg dist/LNtune-*-macOS.pkg -target /
+              installed "$@"
+              for f in "$@"; do codesign --verify --strict "$f"; lipo -archs "$f/Contents/MacOS/LNtune"; done ;;
+            Linux)
+              set -- ~/.vst3/LNtune.vst3 ~/.lv2/LNtune.lv2 ~/.clap/LNtune.clap ~/.local/bin/LNtune
+              mkdir unpacked && tar -C unpacked -xzf dist/LNtune-*-Linux-x86_64.tar.gz
+              unpacked/*/install.sh
+              installed "$@"
+              unpacked/*/install.sh remove
+              removed "$@" ;;
           esac
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

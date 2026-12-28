@@ -18,11 +18,13 @@ for bundle in "$plugins"/*/LNtune.* "$root/files/Applications/LNtune.app"; do
   codesign --force --deep --sign - "$bundle"
   codesign --verify --strict "$bundle"
 done
-# Sans cela, l'installateur peut "suivre" une copie de l'app deplacee ailleurs.
+# Sans cela, l'installateur peut "suivre" une copie de l'app deplacee ailleurs. Seules les apps ont ce reglage.
 pkgbuild --analyze --root "$root/files" "$root/components.plist" >/dev/null
 i=0
 while /usr/libexec/PlistBuddy -c "Print :$i" "$root/components.plist" >/dev/null 2>&1; do
-  /usr/libexec/PlistBuddy -c "Set :$i:BundleIsRelocatable false" "$root/components.plist"
+  if /usr/libexec/PlistBuddy -c "Print :$i:BundleIsRelocatable" "$root/components.plist" >/dev/null 2>&1; then
+    /usr/libexec/PlistBuddy -c "Set :$i:BundleIsRelocatable false" "$root/components.plist"
+  fi
   i=$((i + 1))
 done
 pkgbuild --root "$root/files" --component-plist "$root/components.plist" --identifier com.lnkhey.lntune.pkg \
