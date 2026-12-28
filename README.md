@@ -18,6 +18,10 @@ LNtune works, but it has not been tested on enough machines yet to be called 1.0
 | macOS 11 and later | VST3, AU, CLAP, app | Not tested yet |
 | Linux | VST3, LV2, CLAP, app | Not tested yet |
 
+## Mostly vibe coded
+
+LNtune is mostly vibe coded: an AI wrote most of the code, while a human decided what it should do and tried it in a DAW. Automatic tests check the sound processing, the plugin and its interface, but they do not replace experienced eyes and ears. If you know audio code, your review is very welcome.
+
 ## Help make it better
 
 LNtune is a collaborative project, and every Lnkhey plugin will be. You do not need to write code to take part: telling us how it behaves on your setup is the most useful thing you can do right now.
