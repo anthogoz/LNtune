@@ -1,0 +1,84 @@
+# LNtune
+
+Real-time vocal tuning. Pick a key, pick a scale, sing.
+
+LNtune is free and open source, with no paid version and no locked features. It works entirely offline: no account, no activation, no telemetry, no update check.
+
+![LNtune main screen](docs/screenshots/ui-2-main.png)
+
+## This is version 0.5
+
+LNtune works, but it has not been tested on enough machines yet to be called 1.0. That will only happen once people have used it on many different computers, in many DAWs and with many voices.
+
+| | Format | Tested so far |
+|---|---|---|
+| Windows 10 and 11 | VST3 | By hand in Fender Studio Pro on Windows 11, plus automatic validation |
+| | CLAP | Automatic validation only |
+| | Standalone app | Automatic tests only |
+| macOS 11 and later | VST3, AU, CLAP, app | Not tested yet |
+| Linux | VST3, LV2, CLAP, app | Not tested yet |
+
+## Help make it better
+
+LNtune is a collaborative project, and every Lnkhey plugin will be. You do not need to write code to take part: telling us how it behaves on your setup is the most useful thing you can do right now.
+
+- **It works?** [Say so](../../issues/new/choose), with your system and your DAW. That is how we get to 1.0.
+- **Something is wrong?** [Report it](../../issues/new/choose), even if you are not sure it is a bug.
+- **Something could be simpler or sound better?** [Suggest it](../../issues/new/choose).
+- **You write code?** Read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Install
+
+Download the file for your system from the [Releases page](../../releases).
+
+- **Windows**: run the installer. It is not signed yet, so Windows may show a warning: choose *More info*, then *Run anyway*.
+- **macOS**: open the package. It is not signed by Apple yet, so macOS will block it the first time: go to *System Settings > Privacy & Security* and choose *Open Anyway*.
+- **Linux**: extract the archive and run `./install.sh`. It installs for your user only.
+
+Then rescan plugins in your DAW and put LNtune first on your vocal track.
+
+## Use
+
+1. Set **Key** and **Scale** to match your song. If you do not know them, leave Scale on Chromatic.
+2. **Speed** sets how fast the voice reaches the right note. 0 ms gives the robot effect, higher values sound more natural.
+3. **Amount** sets how much of the correction is applied.
+4. **Latency**: use Low while recording and Normal for mixing.
+
+Drag a block to change its value, double-click to type one, Alt+click to reset it.
+
+**Advanced** adds:
+
+- **Notes**: choose exactly which notes are allowed.
+- **Vibrato**: starts after a delay on held notes, and moves the pitch, the volume and the formant.
+- **Formant**: makes the voice deeper or brighter without changing the note.
+- **Mix**: blends the original voice back in.
+
+In the standalone app, choose your microphone in **Audio settings**, put headphones on, then click **Turn input on**.
+
+## Known limits
+
+- One voice at a time. Chords, choirs and full mixes are not supported.
+- Very raspy voices can confuse the note detection between two octaves.
+- Low latency mode does not detect notes below 85 Hz. Normal mode goes down to 65 Hz.
+
+## Build
+
+You need CMake 3.22 or later and a C++20 compiler: Visual Studio 2019, Xcode 13 or GCC 11, or later. JUCE and the CLAP libraries are downloaded on the first run.
+
+```
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+```
+
+The plugins end up in `build/LNtune_artefacts/Release`. On Linux, install the packages listed in [the build workflow](.github/workflows/build.yml) first.
+
+The signal processing in `dsp/` does not depend on JUCE or on any plugin format.
+
+## Licence
+
+[GNU AGPL v3](LICENSE). You can use LNtune for any music, commercial or not. If you share a modified version, share its source code under the same licence.
+
+LNtune is built with [JUCE](https://juce.com) and uses the [Inter](https://rsms.me/inter/) typeface. See [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). VST and ASIO are trademarks of Steinberg Media Technologies GmbH.
+
+The voices in the tests and screenshots come from [vocadito](https://zenodo.org/records/5578807), licensed under CC BY 4.0. They are not included in this repository.

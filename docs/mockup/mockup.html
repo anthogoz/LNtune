@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>LNtune, static mockup</title>
+<style>
+:root{--bg:#131415;--field:#1f2123;--fill:#383d40;--line:#26292b;--dim:#8b9195;--text:#f2f3f3;--accent:#ffb266}
+*{box-sizing:border-box;margin:0}
+body{background:#050505;font:500 13px/16px Inter,sans-serif;color:var(--text);padding:32px;width:824px;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+.cap{color:#777;margin-bottom:12px}
+.w{width:760px;background:var(--bg);padding:20px;margin-bottom:40px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;height:32px}
+.top>b{font-weight:600;font-size:15px}
+.seg{display:flex;background:var(--field);border-radius:6px;padding:3px}
+.seg span{padding:5px 14px;border-radius:4px;color:var(--dim)}
+.seg .on{background:var(--fill);color:var(--text)}
+.view{display:grid;grid-template-columns:1fr 132px;margin:20px 0;height:216px}
+.view svg{display:block;width:100%;height:216px}
+.now{padding-left:24px;display:flex;flex-direction:column;justify-content:space-between}
+.now .n{font-size:56px;line-height:56px;font-weight:600;letter-spacing:-2px;color:var(--accent)}
+.now .d{color:var(--dim)}.now .d em{font-style:normal;color:var(--text)}
+.lv{height:4px;background:var(--field);border-radius:2px;margin-top:8px}.lv i{display:block;height:4px;border-radius:2px;background:var(--text)}
+.r{display:grid;gap:8px}.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}.c3{grid-template-columns:repeat(3,1fr)}
+.f{position:relative;height:56px;background:var(--field);border-radius:6px;padding:10px 12px;overflow:hidden}
+.f u{position:absolute;top:0;bottom:0;background:var(--fill)}
+.f s{position:absolute;top:0;bottom:0;width:2px;background:var(--fill)}
+.f span,.f b{position:relative;display:block}.f span{color:var(--dim);line-height:16px}.f b{font-weight:500;font-size:15px;line-height:20px}
+.m:after{content:"";position:absolute;right:14px;top:23px;width:6px;height:6px;border:solid var(--dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.foot{display:flex;justify-content:space-between;color:var(--dim);margin-top:20px}
+.foot .a{color:var(--text)}
+.adv{margin-top:20px;display:grid;grid-template-columns:72px 1fr;gap:12px 0;align-items:center}
+.adv>span{color:var(--dim)}
+.k{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.k i{font-style:normal;text-align:center;height:36px;line-height:36px;border-radius:6px;color:#6d7377;background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.k .on{background:var(--fill);color:var(--text);box-shadow:none}
+.tip{position:absolute;left:384px;top:246px;width:250px;background:var(--text);color:#131415;border-radius:6px;padding:9px 12px;line-height:18px}
+</style></head><body><script>
+const F=(n,v,p,z=0)=>`<div class="f"><u style="left:${Math.min(p,z)}%;width:${Math.abs(p-z)}%"></u><s style="left:calc(${p}% - ${p>50?2:0}px)"></s><span>${n}</span><b>${v}</b></div>`;
+const M=(n,v)=>`<div class="f m"><span>${n}</span><b>${v}</b></div>`;
+// Voies = notes de la gamme (la mineur). x : 0..560, y en demi-tons au-dessus de G3 (55).
+const lanes=[[55,'G3'],[57,'A3'],[59,'B3'],[60,'C4'],[62,'D4'],[64,'E4']],Y=m=>200-(m-54.4)*18.6;
+function trace(robot){
+  const notes=[[44,128,57,-.42],[140,206,59,.36],[214,300,60,-.38],[318,372,62,.4],[380,556,60,.32]];
+  let sung='',cor='';
+  for(const [a,b,n,o] of notes){let s='',c='';
+    for(let x=a;x<=b;x+=1.5){const t=(x-a)/60,scoop=-1.1*Math.exp(-t*5),v=(b-a>120&&t>.9)?.2*Math.sin(t*13)*Math.min(1,(t-.9)):0,w=.05*Math.sin(x*.31)+.04*Math.sin(x*.13+n);
+      const p=n+o+scoop+v+w;let q;
+      if(robot){const d=b-a>120?Math.max(0,Math.min(1,(t-1.1)/.4)):0;q=n+d*.36*Math.sin((t-1.1)*15)}
+      else{const k=Math.exp(-t*3.2);q=n+(p-n)*k+(v+w)*(1-k)+.1*o*(1-k)}
+      s+=(s?'L':'M')+x+' '+Y(p).toFixed(2);c+=(c?'L':'M')+x+' '+Y(q).toFixed(2)}
+    sung+=s;cor+=c}
+  return `<svg viewBox="0 0 588 216">${lanes.map(([m,l])=>`<line x1="32" x2="588" y1="${Y(m)}" y2="${Y(m)}" stroke="#26292b"/><text x="0" y="${Y(m)+4.5}" fill="#8b9195" font-size="13" font-family="Inter" font-weight="500">${l}</text>`).join('')}
+  <path d="${sung}" fill="none" stroke="#7b8286" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${cor}" fill="none" stroke="#ffb266" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+const main=(r,o)=>`<div class="top"><b>LNtune</b><div class="seg"><span class="${r?'':'on'}">Natural</span><span class="${r?'on':''}">Robot</span></div></div>
+<div class="view">${trace(r)}<div class="now"><div><div class="n">C4</div><div class="d" style="margin-top:12px">Sung <em>C4 +32</em></div><div class="d" style="margin-top:4px">Tuned <em>C4 ${r?'0':'+4'}</em></div></div><div class="d">Level<div class="lv"><i style="width:64%"></i></div></div></div></div>
+<div class="r c4">${M('Key','A')}${M('Scale','Minor')}${F('Speed',r?'0 ms':'80 ms',r?0:50)}${F('Amount',r?'100%':'90%',r?100:90)}</div>
+<div class="foot"><span class="a">${o?'Hide advanced':'Advanced'}</span><span>24 ms latency</span></div>`;
+const on=['A','B','C','D','E','F','G'];
+const adv=`<div class="adv"><span>Notes</span><div class="k">${['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].map(n=>`<i class="${on.includes(n)?'on':''}">${n}</i>`).join('')}</div>
+<span>Vibrato</span><div class="r c5">${F('Delay','400 ms',44)}${F('Rate','5.5 Hz',50)}${F('Pitch','35 ct',35)}${F('Volume','1.5 dB',25)}${F('Formant','0.5 st',17)}</div>
+<span>Voice</span><div class="r c3">${F('Formant','0 st',50,50)}${F('Humanize','0%',0)}${M('MIDI target','Off')}</div>
+<span>Output</span><div class="r c3">${F('Mix','100%',100)}${F('Gain','0 dB',67,67)}${M('Latency','Normal')}</div></div>`;
+document.body.innerHTML=`<p class="cap">1. Main screen, Natural</p><div class="w">${main(0,0)}</div><p class="cap">2. Robot, advanced open, vibrato starting after its delay</p><div class="w">${main(1,1)}${adv}</div><p class="cap">3. Tooltip on Speed</p><div class="w" style="margin:0">${main(0,0)}<div class="tip">How fast the voice reaches the right note. 0 ms gives the robot effect.</div></div>`;
+</script></body></html>

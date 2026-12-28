@@ -1,0 +1,24 @@
+#!/bin/bash
+# LNtune - AGPL-3.0-only
+# package.sh <LNtune_artefacts/Release> <version> <dossier de sortie>
+set -euo pipefail
+artefacts=$1; version=$2; out=$3
+here=$(cd "$(dirname "$0")/../.." && pwd)
+root=$(mktemp -d); trap 'rm -rf "$root"' EXIT
+plugins="$root/files/Library/Audio/Plug-Ins"
+mkdir -p "$plugins/VST3" "$plugins/Components" "$plugins/CLAP" "$root/files/Applications" "$out"
+cp -R "$artefacts/VST3/LNtune.vst3" "$plugins/VST3/"
+cp -R "$artefacts/AU/LNtune.component" "$plugins/Components/"
+cp -R "$artefacts/CLAP/LNtune.clap" "$plugins/CLAP/"
+cp -R "$artefacts/Standalone/LNtune.app" "$root/files/Applications/"
+# Signature locale seulement : sans compte Apple payant, macOS affichera un avertissement a l'ouverture.
+for bundle in "$plugins"/*/LNtune.* "$root/files/Applications/LNtune.app"; do
+  cp "$here/LICENSE" "$here/THIRD-PARTY-NOTICES.txt" "$bundle/Contents/Resources/"
+  codesign --force --deep --sign - "$bundle"
+  codesign --verify --strict "$bundle"
+done
+# Sans cela, l'installateur peut "suivre" une copie de l'app deplacee ailleurs.
+pkgbuild --analyze --root "$root/files" "$root/components.plist" >/dev/null
+for i in 0 1 2 3; do /usr/libexec/PlistBuddy -c "Set :$i:BundleIsRelocatable false" "$root/components.plist"; done
+pkgbuild --root "$root/files" --component-plist "$root/components.plist" --identifier com.lnkhey.lntune.pkg \
+  --version "$version" --install-location / "$out/LNtune-$version-macOS.pkg"
