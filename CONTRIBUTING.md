@@ -19,6 +19,8 @@ For anything larger than a small fix, open an issue first so we can agree on the
 - **Keep it simple.** A beginner must get a good result in under a minute. A new control needs a strong reason.
 - **Audio thread.** No memory allocation, no lock and no file access while processing. The `realtime` test checks allocations.
 - **Private by design.** No network access, ever.
+- **Shared projects.** Projects must open in every version, older or newer. Never rename, remove, move or change a published parameter, not even its list of choices. Add new ones at the end, with a default that does not change the sound. The files in `tests/projects/` check this: do not edit them to make a test pass.
+- **Latency.** Keep it as low as possible. Any added millisecond needs a measured benefit.
 - **Interface.** English, dark, flat. No glow, gradient, shadow or decorative animation.
 - **Tests.** Run `ctest` before opening a pull request, and add a test for what you change.
 - **Sound.** Numbers do not replace ears. If you change the sound, attach a before and an after.

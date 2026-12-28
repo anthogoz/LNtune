@@ -129,9 +129,85 @@ static void standaloneTests()
     check (h.inputOn.load() && input->getButtonText() == "Turn input off" && opened == 1, "autonome : ouvrir l'entree et les reglages en un clic");
 }
 
+// Un projet partage doit s'ouvrir dans toutes les versions : voir tests/projects.
+static void saveProject (const juce::File& file)
+{
+    const auto held = std::make_unique<LNtuneProcessor>(); auto& p = *held; p.setPlayConfigDetails (2, 2, 48000, 512); p.prepareToPlay (48000, 512);
+    set (p, "key", 9); set (p, "scale", 3); set (p, "speed", 35); set (p, "amount", 85); set (p, "formant", -2.5f); set (p, "vibDelay", 700); set (p, "vibRate", 6);
+    set (p, "vibPitch", 40); set (p, "vibVolume", 1.5f); set (p, "vibFormant", 0.4f); set (p, "note1", 0); set (p, "lowLatency", 1); set (p, "mix", 90);
+    juce::MemoryBlock b; p.getStateInformation (b); file.replaceWithData (b.getData(), b.getSize());
+}
+
+static juce::StringArray openProject (const juce::File& file)
+{
+    const auto held = std::make_unique<LNtuneProcessor>(); auto& p = *held; p.setPlayConfigDetails (2, 2, 48000, 512); p.prepareToPlay (48000, 512);
+    juce::MemoryBlock b; file.loadFileAsData (b); p.setStateInformation (b.getData(), (int) b.getSize());
+    juce::StringArray out;
+    for (auto* a : p.getParameters()) { auto* r = dynamic_cast<juce::RangedAudioParameter*> (a); out.add (r->getParameterID() + " = " + r->getCurrentValueAsText()); }
+    return out;
+}
+
+// Tout ce dont dependent les projets et les automations : ordre, identifiant, defaut, bornes, courbe, choix.
+static juce::StringArray listParameters()
+{
+    const auto held = std::make_unique<LNtuneProcessor>(); auto& p = *held; juce::StringArray out;
+    for (auto* a : p.getParameters())
+    {
+        auto* r = dynamic_cast<juce::RangedAudioParameter*> (a);
+        juce::StringArray v;
+        if (auto* c = dynamic_cast<juce::AudioParameterChoice*> (a)) v = c->choices;
+        else for (float n : { 0.0f, 0.25f, 0.5f, 0.75f, 1.0f }) v.add (juce::String (r->convertFrom0to1 (n), 2));
+        out.add (r->getParameterID() + " | default " + juce::String (r->convertFrom0to1 (r->getDefaultValue()), 2) + " | " + v.joinIntoString (", "));
+    }
+    return out;
+}
+
+static juce::StringArray lines (const juce::File& f) { juce::StringArray l; f.readLines (l); l.removeEmptyStrings(); return l; }
+static bool startsWith (const juce::StringArray& all, const juce::StringArray& first)
+{
+    if (first.isEmpty() || all.size() < first.size()) return false;
+    for (int i = 0; i < first.size(); ++i) if (all[i] != first[i]) { std::printf ("   attendu : %s\n   obtenu  : %s\n", first[i].toRawUTF8(), all[i].toRawUTF8()); return false; }
+    return true;
+}
+
+static void testSharing()
+{
+    const juce::File dir (LNTUNE_PROJECTS_DIR);
+    check (startsWith (listParameters(), lines (dir.getChildFile ("parameters.txt"))), "reglages publies inchanges, nouveaux a la fin");
+    const auto expected = lines (dir.getChildFile ("expected.txt"));
+    const auto projects = dir.findChildFiles (juce::File::findFiles, false, "*.state");
+    check (! projects.isEmpty(), "projets de reference presents");
+    for (const auto& f : projects) check (startsWith (openProject (f), expected), ("projet partage : " + f.getFileName()).toRawUTF8());
+
+    auto value = [] (LNtuneProcessor& p, const char* id) { return p.state.getRawParameterValue (id)->load(); };
+    auto xmlOf = [] (LNtuneProcessor& p) { juce::MemoryBlock b; p.getStateInformation (b); return juce::AudioProcessor::getXmlFromBinary (b.getData(), (int) b.getSize()); };
+    auto load = [] (LNtuneProcessor& p, const juce::XmlElement& x) { juce::MemoryBlock b; juce::AudioProcessor::copyXmlToBinary (x, b); p.setStateInformation (b.getData(), (int) b.getSize()); };
+    auto find = [] (juce::XmlElement& x, const char* id) { return x.getChildByAttribute ("id", id); };
+
+    const auto heldA = std::make_unique<LNtuneProcessor>(); auto& a = *heldA; set (a, "speed", 200); set (a, "mix", 50);
+    auto older = xmlOf (a);
+    check (older->getStringAttribute ("version") == JucePlugin_VersionString, "version enregistree dans le projet");
+    older->removeChildElement (find (*older, "mix"), true); older->removeAttribute ("version");
+    const auto heldB = std::make_unique<LNtuneProcessor>(); auto& b = *heldB; set (b, "mix", 20); load (b, *older);
+    check (value (b, "mix") == 100 && std::abs (value (b, "speed") - 200) < 0.6f, "projet plus ancien : reglage absent remis par defaut");
+
+    auto newer = xmlOf (a);
+    newer->setAttribute ("version", "9.0.0"); find (*newer, "scale")->setAttribute ("value", 12.0);
+    auto* extra = newer->createNewChildElement ("PARAM"); extra->setAttribute ("id", "futureSetting"); extra->setAttribute ("value", 0.7);
+    const auto heldC = std::make_unique<LNtuneProcessor>(); auto& c = *heldC; c.setPlayConfigDetails (2, 2, 48000, 512); c.prepareToPlay (48000, 512); load (c, *newer);
+    juce::AudioBuffer<float> audio (2, 512); juce::MidiBuffer midi; audio.clear(); c.processBlock (audio, midi);
+    check (std::abs (value (c, "speed") - 200) < 0.6f && value (c, "mix") == 50 && value (c, "scale") <= 4, "projet plus recent : reglages connus gardes, choix inconnu borne");
+    auto resaved = xmlOf (c);
+    check (find (*resaved, "futureSetting") != nullptr && std::abs (find (*resaved, "futureSetting")->getDoubleAttribute ("value") - 0.7) < 1.0e-6, "projet plus recent : reglage inconnu conserve en reenregistrant");
+}
+
 int main (int argc, char** argv)
 {
+    std::setvbuf (stdout, nullptr, _IONBF, 0);      // en cas de plantage, on voit jusqu'ou les tests sont alles
     const juce::ScopedJuceInitialiser_GUI gui;
+    if (argc > 2 && juce::String (argv[1]) == "--save-project") { saveProject (juce::File::getCurrentWorkingDirectory().getChildFile (argv[2])); return 0; }
+    if (argc > 1 && juce::String (argv[1]) == "--list-parameters") { std::printf ("%s\n", listParameters().joinIntoString ("\n").toRawUTF8()); return 0; }
+    if (argc > 2 && juce::String (argv[1]) == "--open-project") { std::printf ("%s\n", openProject (juce::File::getCurrentWorkingDirectory().getChildFile (argv[2])).joinIntoString ("\n").toRawUTF8()); return 0; }
     auto value = [] (LNtuneProcessor& p, const juce::String& id) { return p.state.getRawParameterValue (id)->load(); };
 
     if (argc >= 4 && juce::String (argv[1]) == "--shots")
@@ -286,6 +362,8 @@ int main (int argc, char** argv)
         pump (50);
         check (t != nullptr && std::abs (value (p, "speed") - 120) < 0.6f, "valeur saisie au clavier apres double-clic");
     }
+
+    testSharing();
 
     juce::MemoryBlock saved; set (p, "vibDelay", 700); set (p, "formant", -2); p.getStateInformation (saved); e.reset();
     LNtuneProcessor q; q.setPlayConfigDetails (2, 2, fs, 512); q.prepareToPlay (fs, 512); q.setStateInformation (saved.getData(), (int) saved.getSize());

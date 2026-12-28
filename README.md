@@ -59,6 +59,13 @@ Drag a block to change its value, double-click to type one, Alt+click to reset i
 
 In the standalone app, choose your microphone in **Audio settings**, put headphones on, then click **Turn input on**.
 
+## Share projects
+
+You can exchange projects with someone who has another version of LNtune, older or newer, on another system. Every setting that both versions know is kept.
+
+- Use the same plugin format on both sides: a DAW treats VST3, AU, CLAP and LV2 as different plugins.
+- A setting added in a newer version has no effect in an older one, but it is not lost when the project is saved again.
+
 ## Known limits
 
 - One voice at a time. Chords, choirs and full mixes are not supported.

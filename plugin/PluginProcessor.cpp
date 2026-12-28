@@ -7,6 +7,10 @@ namespace {
 
 const juce::StringArray noteNames { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 
+/*  Les projets se partagent entre toutes les versions : ne jamais renommer, retirer ou deplacer un reglage,
+    ni changer ses bornes, sa courbe ou sa liste de choix. Un nouveau reglage s'ajoute a la fin, avec un
+    ParameterID de version superieure et une valeur par defaut qui ne change pas le son.
+    tests/projects/parameters.txt le verifie. */
 juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
 {
     using namespace juce;
@@ -155,12 +159,15 @@ juce::AudioProcessorEditor* LNtuneProcessor::createEditor() { return new LNtuneE
 
 void LNtuneProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
-    if (const auto xml = state.copyState().createXml()) copyXmlToBinary (*xml, dest);
+    auto saved = state.copyState();
+    saved.setProperty ("version", JucePlugin_VersionString, nullptr);
+    if (const auto xml = saved.createXml()) copyXmlToBinary (*xml, dest);
 }
 
 void LNtuneProcessor::setStateInformation (const void* data, int size)
 {
     const auto xml = getXmlFromBinary (data, size);
+    // JUCE remet par defaut un reglage absent et conserve un reglage inconnu : tests/plugin_tests.cpp le verifie.
     if (xml != nullptr && xml->hasTagName (state.state.getType())) state.replaceState (juce::ValueTree::fromXml (*xml));
 }
 

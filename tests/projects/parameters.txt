@@ -1,0 +1,25 @@
+key | default 0.00 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B
+scale | default 0.00 | Chromatic, Major, Minor, Phrygian, Custom
+speed | default 80.00 | 0.00, 16.00, 80.00, 205.00, 400.00
+amount | default 90.00 | 0.00, 25.00, 50.00, 75.00, 100.00
+formant | default 0.00 | -12.00, -6.00, 0.00, 6.00, 12.00
+vibDelay | default 400.00 | 0.00, 130.00, 500.00, 1130.00, 2000.00
+vibRate | default 5.50 | 1.00, 3.30, 5.50, 7.80, 10.00
+vibPitch | default 0.00 | 0.00, 25.00, 50.00, 75.00, 100.00
+vibVolume | default 0.00 | 0.00, 1.50, 3.00, 4.50, 6.00
+vibFormant | default 0.00 | 0.00, 0.80, 1.50, 2.30, 3.00
+note0 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note1 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note2 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note3 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note4 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note5 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note6 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note7 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note8 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note9 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note10 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+note11 | default 1.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+lowLatency | default 0.00 | 0.00, 0.00, 1.00, 1.00, 1.00
+mix | default 100.00 | 0.00, 25.00, 50.00, 75.00, 100.00
+bypass | default 0.00 | 0.00, 0.00, 1.00, 1.00, 1.00
