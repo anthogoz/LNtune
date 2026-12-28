@@ -40,6 +40,13 @@ Name: "vst3"; Description: "VST3 plugin (most DAWs)"; Types: full custom
 Name: "clap"; Description: "CLAP plugin (Bitwig Studio, REAPER)"; Types: full custom
 Name: "app"; Description: "Standalone app (no DAW needed)"; Types: full custom
 
+; Une version copiee a la main a deja cree ces dossiers : sans cela, la desinstallation les laisserait vides.
+[Dirs]
+Name: "{autocf64}\VST3\LNtune.vst3"; Components: vst3; Flags: uninsalwaysuninstall
+Name: "{autocf64}\VST3\LNtune.vst3\Contents"; Components: vst3; Flags: uninsalwaysuninstall
+Name: "{autocf64}\VST3\LNtune.vst3\Contents\Resources"; Components: vst3; Flags: uninsalwaysuninstall
+Name: "{autocf64}\VST3\LNtune.vst3\Contents\x86_64-win"; Components: vst3; Flags: uninsalwaysuninstall
+
 [Files]
 Source: "{#Artefacts}\VST3\LNtune.vst3\*"; DestDir: "{autocf64}\VST3\LNtune.vst3"; Components: vst3; Flags: recursesubdirs ignoreversion
 Source: "{#Artefacts}\CLAP\LNtune.clap"; DestDir: "{autocf64}\CLAP"; Components: clap; Flags: ignoreversion
